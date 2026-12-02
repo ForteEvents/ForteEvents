@@ -775,22 +775,17 @@ function AdminECardTemplateStudio({session,onBack,request,onRequestComplete}){
     const all=[...BUILT_IN_ECARD_TEMPLATES,...(uploaded.data||[])];
     const merged=all.map(t=>({...t,adminConfig:rows.find(x=>x.template_id===t.id)?.config||{},adminPublished:rows.find(x=>x.template_id===t.id)?.is_published||false}));
     setTemplates(merged);
-    const blankBaseId='forte-luxury-floral-gold';
-    const blankKeys=['background','flowerTop','flowerBottom','details','kicker','occasion','familyLabel','familyName','invitationIntro','invitationRecipient','invitationEventLine','invitationCouple','date','detail-time-label','detail-time-value','detail-venue-label','detail-venue-value','detail-rsvp-label','detail-rsvp-value','detail-ibada-label','detail-ibada-value','detail-dress-label','detail-dress-value','detail-contact-title','detail-contact-1-name','detail-contact-1-phone','detail-contact-2-name','detail-contact-2-phone','venueTitle','venueDetails','foodNote','message','qrType','brand','tagline','image','invitationLabel','detail-muda-label','detail-muda-value','detail-mahali-label','detail-mahali-value','detail-mapokezi-label','detail-mapokezi-value','detail-chakula-label','detail-chakula-value','detail-dress-code-label','detail-dress-code-value','venueName'];
     const current=request
-      ? merged.find(t=>t.id===blankBaseId)||merged[0]
+      ? merged.find(t=>t.id===request.selectedTemplateId)||merged[0]
       : merged.find(t=>t.id===selectedId)||merged[0];
     if(current){
       setSelectedId(current.id);
-      if(request){
-        const visibility=Object.fromEntries(blankKeys.map(key=>[key,false]));
-        visibility.qrCode=true;
-        setConfig({layout:{},copy:{},permissions:{},defaults:{},style:{accent:'#b58a35',text:'#252018',font:'Georgia, serif'},visibility,objects:[]});
-        setPublished(false);
-      }else{
-        setConfig({layout:{},copy:{},permissions:{},...(current.adminConfig||{})});
-        setPublished(Boolean(current.adminPublished));
-      }
+      setSelectedElement(current.style==='luxury-floral-gold'?'background':'flowerTop');
+      // A customer request must start from the finished template selected by Admin.
+      // The request-specific edits stay local to this Studio session and are saved
+      // with the generated card snapshot; the shared template is not modified here.
+      setConfig({layout:{},copy:{},permissions:{},...(current.adminConfig||{})});
+      setPublished(request ? false : Boolean(current.adminPublished));
     }
     setLoading(false);
   };
