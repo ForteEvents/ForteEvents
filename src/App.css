@@ -3070,3 +3070,19 @@ button[type="submit"] {
 .ecard-blank-canvas-qr{position:absolute;right:3%;bottom:3%;z-index:10;width:13%;aspect-ratio:1;background:#fff;padding:.5%;box-sizing:border-box}
 .ecard-blank-canvas-qr img{display:block;width:100%;height:100%;object-fit:contain}
 .ecard-blank-canvas-export{max-width:none}
+
+
+/* Decorative preset library in the E-card Studio */
+.ecard-decoration-library{margin:16px 0;padding:14px;border:1px solid #e8dfcf;border-radius:12px;background:#fffdf8}
+.ecard-decoration-library h4{margin:0 0 5px;color:#4a3920}
+.ecard-decoration-library p{margin:0 0 12px;font-size:13px;color:#6f675b}
+.ecard-decoration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ecard-decoration-choice{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:112px;padding:10px 6px;border:1px solid #e7dfd1;border-radius:9px;background:#fff;color:#332b20;cursor:pointer}
+.ecard-decoration-choice:hover,.ecard-decoration-choice:focus-visible{border-color:#c69a32;background:#fffaf0;outline:2px solid #e8d7ad}
+.ecard-decoration-choice strong{font-size:12px;text-align:center}
+.ecard-decoration-choice small{font-size:10px;color:#827663}
+.ecard-decoration-swatch{position:relative;display:block;width:42px;height:48px;border:2px solid #c69a32;border-radius:5px;box-sizing:border-box}
+.ecard-decoration-swatch i{position:absolute;width:7px;height:7px;border-radius:50%;background:#d9a6b3;border:1px solid #a77b20}
+.ecard-decoration-swatch i:nth-child(1){top:2px;left:2px}.ecard-decoration-swatch i:nth-child(2){top:2px;right:2px}.ecard-decoration-swatch i:nth-child(3){bottom:2px;left:2px}.ecard-decoration-swatch i:nth-child(4){bottom:2px;right:2px}
+.ecard-decoration-swatch.gold{border:4px double #b88a2a;border-radius:3px}.ecard-decoration-swatch.corners{border-color:#fff;box-shadow:inset 0 0 0 1px #eee}.ecard-decoration-swatch.garland{height:24px;margin:12px 0;border:0;border-top:3px solid #71875c;border-radius:50%}.ecard-decoration-swatch.garland i{top:-5px}.ecard-decoration-swatch.bouquet{border:0}.ecard-decoration-swatch.bouquet i:nth-child(1){top:5px;left:15px}.ecard-decoration-swatch.bouquet i:nth-child(2){top:16px;left:4px}.ecard-decoration-swatch.bouquet i:nth-child(3){top:16px;right:4px}.ecard-decoration-swatch.bouquet i:nth-child(4){bottom:3px;left:16px}.ecard-decoration-swatch.leaves{border:0}.ecard-decoration-swatch.leaves i{background:#82966b;border-radius:100% 0 100% 0;border-color:#63784e}
+.ecard-free-object-decoration svg{width:100%;height:100%;display:block;overflow:visible}
