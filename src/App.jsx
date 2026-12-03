@@ -223,7 +223,7 @@ function ECardFamilyMessage({message}) {
   return <div className="ecard-family-message">{value}</div>
 }
 
-function ECardArtwork({card,recipientName='[JINA LA MWALIKWA]',guest=null,qrUrl,exportMode=false,templateId:forcedTemplateId,template:templateOverride,layoutEditor=false,onLayoutChange,onSelectLayoutElement,onBeginLayoutChange,selectedLayoutKey,onObjectsChange,selectedObjectId,onSelectObject,onBeginObjectChange}) {
+function ECardArtwork({card,recipientName='[JINA LA MWALIKWA]',guest=null,qrUrl,exportMode=false,hideQr=false,templateId:forcedTemplateId,template:templateOverride,layoutEditor=false,onLayoutChange,onSelectLayoutElement,onBeginLayoutChange,selectedLayoutKey,onObjectsChange,selectedObjectId,onSelectObject,onBeginObjectChange}) {
   const universalConfig=getECardTemplateConfig(card); const universalLayout=universalConfig.layout||{}; const universalDrag=useRef(null);
   const universalElementProps=key=>{const item=universalLayout[key]||{};return {'data-editor-element':key,'data-editor-selected':selectedLayoutKey===key?'true':undefined,style:{display:universalConfig.visibility?.[key]===false?'none':undefined,transform:'translate('+Number(item.dx||0)+'cqw, '+(Number(item.dy||0)*1.4)+'cqw) rotate('+Number(item.rotate||0)+'deg) scale('+Number(item.scale||1)+')'+(key==='flowerBottom'?' rotate(180deg)':''),transformOrigin:'center center',fontSize:item.fontSize?item.fontSize+'cqw':undefined,color:item.color||undefined,fontFamily:item.fontFamily&&item.fontFamily!=='inherit'?item.fontFamily:undefined,opacity:item.opacity==null?undefined:Number(item.opacity),width:item.width?item.width+'%':undefined,maxWidth:item.width?item.width+'%':undefined,zIndex:item.zIndex||undefined,border:item.borderWidth?item.borderWidth+'px solid '+(item.borderColor||'#c69a32'):undefined,backgroundColor:item.backgroundColor||undefined},onPointerDown:event=>{if(!layoutEditor)return;event.preventDefault();event.stopPropagation();onBeginLayoutChange?.(key);event.currentTarget.setPointerCapture?.(event.pointerId);universalDrag.current={key,x:event.clientX,y:event.clientY,dx:Number(item.dx||0),dy:Number(item.dy||0)};onSelectLayoutElement?.(key);}};};
   const universalMove=event=>{if(!layoutEditor||!universalDrag.current)return;const rect=event.currentTarget.getBoundingClientRect();const d=universalDrag.current;const dx=d.dx+(event.clientX-d.x)/rect.width*100;const dy=d.dy+(event.clientY-d.y)/rect.height*100;onLayoutChange?.(v=>({...v,layout:{...(v.layout||{}),[d.key]:{...(v.layout?.[d.key]||{}),dx,dy}}}));};
@@ -236,6 +236,10 @@ function ECardArtwork({card,recipientName='[JINA LA MWALIKWA]',guest=null,qrUrl,
   const templateArtwork=universalConfig.media?.backgroundUrl || template?.artwork || template?.image_url || getECardTemplate(templateId)?.artwork
   const guestType=String(guest?.invite_type || 'single').toLowerCase()
   const displayName=guest?.guest_name || recipientName || 'JINA LA MWALIKWA'
+  if(universalConfig.blankCanvas===true) return <article className={['ecard-blank-canvas',exportMode?'ecard-blank-canvas-export':''].filter(Boolean).join(' ')} aria-label="Kadi tupu ya mwaliko">
+    <ECardStudioObjects objects={universalConfig.objects||[]} layoutEditor={layoutEditor} selectedObjectId={selectedObjectId} onSelect={onSelectObject} onChange={onObjectsChange} onBeginChange={onBeginObjectChange}/>
+    {!hideQr&&<div className="ecard-blank-canvas-qr" aria-label="QR binafsi ya mwalikwa"><GuestQr value={qrUrl||window.location.origin+'/?ecard-preview=forteevents'}/></div>}
+  </article>
   if(style==='luxury-floral-gold') return <LuxuryFloralECardArtwork card={card} recipientName={displayName} guest={guest} qrUrl={qrUrl} exportMode={exportMode} layoutEditor={layoutEditor} selectedLayoutKey={selectedLayoutKey} onBeginLayoutChange={onBeginLayoutChange} onLayoutChange={onLayoutChange} onSelectLayoutElement={onSelectLayoutElement} onObjectsChange={onObjectsChange} selectedObjectId={selectedObjectId} onSelectObject={onSelectObject} onBeginObjectChange={onBeginObjectChange}/>
   return <article onPointerMove={universalMove} onPointerUp={universalStop} onPointerCancel={universalStop} style={{'--ecard-admin-accent':universalConfig.style?.accent||'#a77b20','--ecard-admin-text':universalConfig.style?.text||'#252018','--ecard-admin-font':universalConfig.style?.font||'Georgia, serif'}} className={['ecard-professional-preview','ecard-admin-styled','ecard-style-'+style,exportMode?'ecard-export-mode':'',layoutEditor?'ecard-layout-editing':''].filter(Boolean).join(' ')} aria-label="Kadi rasmi ya mwaliko">
     <img className="ecard-template-flower ecard-template-flower-top" {...universalElementProps('flowerTop')} crossOrigin="anonymous" src={templateArtwork} alt="" aria-hidden="true"/>
@@ -300,7 +304,7 @@ async function createECardPng(card, guest = null) {
       await new Promise(resolve=>window.setTimeout(resolve,30))
     }
     if(!qrImage?.complete || !qrImage.naturalWidth) throw new Error('QR ya mwaliko haijaandaliwa. Hakikisha intaneti ipo kisha jaribu tena.')
-    const artwork=host.querySelector('.ecard-professional-preview, .ecard-luxury-floral-card')
+    const artwork=host.querySelector('.ecard-professional-preview, .ecard-luxury-floral-card, .ecard-blank-canvas')
     if(!artwork) throw new Error('Muundo wa kadi haujaandaliwa.')
     const isLuxuryArtwork=artwork.classList.contains('ecard-luxury-floral-card')
     artwork.style.setProperty('width','760px','important')
@@ -784,7 +788,7 @@ function AdminECardTemplateStudio({session,onBack,request,onRequestComplete}){
       // A customer request must start from the finished template selected by Admin.
       // The request-specific edits stay local to this Studio session and are saved
       // with the generated card snapshot; the shared template is not modified here.
-      setConfig({layout:{},copy:{},permissions:{},...(current.adminConfig||{})});
+      setConfig({layout:{},copy:{},permissions:{},...(current.adminConfig||{}),blankCanvas:Boolean(request),objects:request?[]:(current.adminConfig?.objects||[])});
       setPublished(request ? false : Boolean(current.adminPublished));
     }
     setLoading(false);
@@ -851,7 +855,7 @@ function AdminECardTemplateStudio({session,onBack,request,onRequestComplete}){
       <div className="ecard-studio-grid">
         <div className="card ecard-studio-preview">
           <h3>Preview ya Admin — buruta vipengele</h3>
-          <ECardArtwork key={'admin-studio-'+selectedId} templateId={selectedId} template={selected} card={previewCard} recipientName="JINA LA MWALIKWA" guest={{guest_name:requestGuestName,invite_type:request?.guest_list?.[0]?.invite_type||'single'}} qrUrl="https://forteevents.co.tz/admin-preview" layoutEditor selectedLayoutKey={selectedElement} onBeginLayoutChange={pushHistory} onLayoutChange={handleLayoutChange} onSelectLayoutElement={setSelectedElement} onObjectsChange={updateStudioObjects} selectedObjectId={selectedStudioObject} onSelectObject={setSelectedStudioObject} onBeginObjectChange={pushHistory}/>
+          <ECardArtwork key={'admin-studio-'+selectedId} templateId={selectedId} template={selected} card={previewCard} recipientName="JINA LA MWALIKWA" guest={{guest_name:requestGuestName,invite_type:request?.guest_list?.[0]?.invite_type||'single'}} qrUrl="https://forteevents.co.tz/admin-preview" hideQr={Boolean(request)} layoutEditor selectedLayoutKey={selectedElement} onBeginLayoutChange={pushHistory} onLayoutChange={handleLayoutChange} onSelectLayoutElement={setSelectedElement} onObjectsChange={updateStudioObjects} selectedObjectId={selectedStudioObject} onSelectObject={setSelectedStudioObject} onBeginObjectChange={pushHistory}/>
           <p>Chagua kipengele kwenye orodha, kisha kishike na kukivuta kwenye kadi. Mabadiliko yanaonekana papo hapo.</p>
           <div className="ecard-studio-actions">{request&&<button className="primary-button" type="button" disabled={busy} onClick={fulfilRequestWithDesign}>{busy?'Inatengeneza kadi...':'Hifadhi muundo na tengeneza kadi ya mteja'}</button>}<button className="secondary-button" type="button" disabled={!historyRef.current.length} onClick={undo}>↶ Undo</button><button className="secondary-button" type="button" disabled={!futureRef.current.length} onClick={redo}>Redo ↷</button><button className="secondary-button" type="button" onClick={()=>{pushHistory();setConfig(v=>({...v,layout:{}}));}}>Rudisha nafasi zote</button><button className="secondary-button" type="button" onClick={()=>updateLayout(selectedElement,{scale:1,rotate:0,dx:0,dy:0})}>Rudisha kipengele</button></div>
         </div>
