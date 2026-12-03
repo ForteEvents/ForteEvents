@@ -3062,3 +3062,11 @@ button[type="submit"] {
 .ecard-free-object.is-locked .ecard-free-object-resize{display:none}
 .ecard-studio-object-list button{display:flex;align-items:center;gap:5px;min-height:38px}
 .ecard-studio-object-list button.active{font-weight:700}
+
+
+/* Clean blank card canvas used for customer-request designs. QR is added only to the finished guest card. */
+.ecard-blank-canvas{position:relative;container-type:inline-size;box-sizing:border-box;width:100%;max-width:760px;aspect-ratio:5/7;margin:24px auto 30px;overflow:hidden;background:#fff;border:1px solid #e8e3da;border-radius:2px;box-shadow:0 8px 24px rgba(40,30,15,.08)}
+.ecard-blank-canvas .ecard-free-objects{z-index:2}
+.ecard-blank-canvas-qr{position:absolute;right:3%;bottom:3%;z-index:10;width:13%;aspect-ratio:1;background:#fff;padding:.5%;box-sizing:border-box}
+.ecard-blank-canvas-qr img{display:block;width:100%;height:100%;object-fit:contain}
+.ecard-blank-canvas-export{max-width:none}
