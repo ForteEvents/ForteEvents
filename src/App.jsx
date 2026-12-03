@@ -299,7 +299,7 @@ async function createECardPng(card, guest = null) {
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
     let qrImage=null
     for(let attempt=0;attempt<100;attempt++){
-      qrImage=host.querySelector('.ecard-card-qr img, .ecard-luxury-qr img')
+      qrImage=host.querySelector('.ecard-card-qr img, .ecard-luxury-qr img, .ecard-blank-canvas-qr img')
       if(qrImage?.complete && qrImage.naturalWidth>0) break
       await new Promise(resolve=>window.setTimeout(resolve,30))
     }
