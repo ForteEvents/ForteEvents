@@ -851,7 +851,6 @@ function AdminECardTemplateStudio({session,onBack,request,onRequestComplete}){
         <p>Hali: <strong>{published?'Kimechapishwa kwa wateja':'Rasimu / hakijachapishwa'}</strong></p>
         <label className="ecard-studio-field"><input type="checkbox" checked={config.customerVisible!==false} onChange={e=>{pushHistory();setConfig(v=>({...v,customerVisible:e.target.checked}));}}/> Template hii ionekane kwa wateja</label>
       </div>}
-      {request && <div className="card"><strong>Muundo mpya — ukurasa tupu</strong><p>Hakuna kiolezo kilicholazimishwa. Tengeneza kadi kuanzia mwanzo kwa kuongeza maandishi, picha, maua na fremu. QR binafsi ya mgeni itaendelea kuwepo.</p></div>}
       <div className="ecard-studio-grid">
         <div className="card ecard-studio-preview">
           <h3>Preview ya Admin — buruta vipengele</h3>
