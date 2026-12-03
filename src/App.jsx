@@ -876,7 +876,6 @@ function AdminECardTemplateStudio({session,onBack,request,onRequestComplete}){
               <label><input type="checkbox" checked={item.visible!==false} onChange={e=>updateStudioObject(item.id,{visible:e.target.checked})}/> Onyesha kipengele</label><button type="button" className="secondary-button" onClick={deleteStudioObject}>Futa kipengele hiki</button>
             </div>:<p>Chagua kipengele kwenye kadi au orodha ili kukihariri.</p>})()}
           </section>
-          {!request && <>
           <h3>Vipengele vya kadi</h3>
           <div className="ecard-studio-layer-panel">
             <h4>Tabaka za kadi (Layers)</h4>
@@ -907,6 +906,7 @@ function AdminECardTemplateStudio({session,onBack,request,onRequestComplete}){
             <button type="button" className="secondary-button" onClick={()=>{const bottom=Math.min(1,...Object.values(config.layout||{}).map(item=>Number(item?.zIndex??1)));updateLayout(selectedElement,{zIndex:bottom-1})}}>Rudisha nyuma</button>
           </div>
           <div className="ecard-studio-coordinates"><label>Usogezaji mlalo (%)</label><input type="number" value={Number((config.layout?.[selectedElement]?.dx||0).toFixed(1))} onChange={e=>updateLayout(selectedElement,{dx:Number(e.target.value)||0})}/><label>Usogezaji wima (%)</label><input type="number" value={Number((config.layout?.[selectedElement]?.dy||0).toFixed(1))} onChange={e=>updateLayout(selectedElement,{dy:Number(e.target.value)||0})}/></div>
+          {!request && <>
           <h3>Maandishi ya kudumu ya kiolezo</h3>
           {copyFields.map(([key,label])=><label className="ecard-studio-field" key={key}>{label}<input value={config.copy?.[key]||''} onChange={e=>updateCopy(key,e.target.value)} placeholder="Acha wazi kutumia maandishi ya kawaida"/></label>)}
           <h3>Taarifa za mwanzo za kadi</h3>
